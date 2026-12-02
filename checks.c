@@ -18,12 +18,12 @@ bool launch_ready(const check_summary_t *summary) {
   return summary->passed > 0 && summary->held == 0;
 }
 
-void print_report(const check_summary_t *summary) {
+void print_report(const check_summary_t *summary, const char *latest) {
   const char *status = "HOLD";
   if (launch_ready(summary)) {
     status = "GO";
   }
   int count = summary->passed + summary->held;
-  printf("Checks: %d\nPassed: %d\nHeld: %d\nLaunch: %s\n", count,
-         summary->passed, summary->held, status);
+  printf("Latest check: %s\nChecks: %d\nPassed: %d\nHeld: %d\nLaunch: %s\n",
+         latest, count, summary->passed, summary->held, status);
 }

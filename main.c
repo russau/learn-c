@@ -1,15 +1,27 @@
 #include "checks.h"
 
 #include <stdio.h>
+#include <string.h>
 
 int main(void) {
-  const char *results[] = {"PASS", "PASS", "HOLD", "PASS"};
-  size_t count = sizeof(results) / sizeof(results[0]);
   check_summary_t summary = {0};
-  for (size_t i = 0; i < count; i++) {
-    add_check(&summary, results[i]);
+  char latest[5] = "NONE";
+  char line[16];
+  while (fgets(line, sizeof(line), stdin) != nullptr) {
+    size_t length = strlen(line);
+    if (length > 0 && line[length - 1] == '\n') {
+      line[length - 1] = '\0';
+    }
+    if (!add_check(&summary, line)) {
+      fprintf(stderr, "Invalid check\n");
+      return 1;
+    }
+    strcpy(latest, line);
   }
-  printf("Latest check: %s\n", results[count - 1]);
-  print_report(&summary);
+  if (ferror(stdin)) {
+    fprintf(stderr, "Could not read input\n");
+    return 1;
+  }
+  print_report(&summary, latest);
   return 0;
 }
