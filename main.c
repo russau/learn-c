@@ -10,7 +10,7 @@ int main(int argc, char *argv[]) {
     return EXIT_SUCCESS;
   }
   FILE *input = stdin;
-  if (argc == 2) {
+  if (argc >= 2) {
     input = fopen(argv[1], "r");
     if (input == nullptr) {
       fprintf(stderr, "Could not open input\n");
@@ -40,7 +40,29 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Could not close input\n");
     return EXIT_FAILURE;
   }
-  print_report(&summary, latest);
+  FILE *output = stdout;
+  if (argc == 3) {
+    output = fopen(argv[2], "w");
+    if (output == nullptr) {
+      fprintf(stderr, "Could not open output\n");
+      return EXIT_FAILURE;
+    }
+  }
+  if (!print_report(&summary, latest, output)) {
+    fprintf(stderr, "Could not write report\n");
+    if (output != stdout) {
+      fclose(output);
+    }
+    return EXIT_FAILURE;
+  }
+  if (output == stdout && fflush(output) == EOF) {
+    fprintf(stderr, "Could not flush output\n");
+    return EXIT_FAILURE;
+  }
+  if (output != stdout && fclose(output) == EOF) {
+    fprintf(stderr, "Could not close output\n");
+    return EXIT_FAILURE;
+  }
   if (launch_ready(&summary)) {
     return EXIT_SUCCESS;
   }
