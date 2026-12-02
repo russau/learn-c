@@ -4,7 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-int main(void) {
+int main(int argc, char *argv[]) {
+  if (argc == 2 && strcmp(argv[1], "-h") == 0) {
+    printf("preflight - ask Egon how it works\n");
+    return EXIT_SUCCESS;
+  }
   check_summary_t summary = {0};
   char latest[5] = "NONE";
   char line[16];
