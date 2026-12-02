@@ -9,10 +9,19 @@ int main(int argc, char *argv[]) {
     printf("preflight - ask Egon how it works\n");
     return EXIT_SUCCESS;
   }
+  FILE *input = stdin;
+  if (argc == 2) {
+    input = fopen(argv[1], "r");
+    if (input == nullptr) {
+      fprintf(stderr, "Could not open input\n");
+      return EXIT_FAILURE;
+    }
+  }
+
   check_summary_t summary = {0};
   char latest[5] = "NONE";
   char line[16];
-  while (fgets(line, sizeof(line), stdin) != nullptr) {
+  while (fgets(line, sizeof(line), input) != nullptr) {
     size_t length = strlen(line);
     if (length > 0 && line[length - 1] == '\n') {
       line[length - 1] = '\0';
@@ -23,8 +32,12 @@ int main(int argc, char *argv[]) {
     }
     strcpy(latest, line);
   }
-  if (ferror(stdin)) {
+  if (ferror(input)) {
     fprintf(stderr, "Could not read input\n");
+    return EXIT_FAILURE;
+  }
+  if (input != stdin && fclose(input) == EOF) {
+    fprintf(stderr, "Could not close input\n");
     return EXIT_FAILURE;
   }
   print_report(&summary, latest);
