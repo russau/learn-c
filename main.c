@@ -1,6 +1,7 @@
 #include "checks.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 int main(void) {
@@ -14,14 +15,17 @@ int main(void) {
     }
     if (!add_check(&summary, line)) {
       fprintf(stderr, "Invalid check\n");
-      return 1;
+      return EXIT_FAILURE;
     }
     strcpy(latest, line);
   }
   if (ferror(stdin)) {
     fprintf(stderr, "Could not read input\n");
-    return 1;
+    return EXIT_FAILURE;
   }
   print_report(&summary, latest);
-  return 0;
+  if (launch_ready(&summary)) {
+    return EXIT_SUCCESS;
+  }
+  return EXIT_FAILURE;
 }
