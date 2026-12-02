@@ -13,7 +13,7 @@ int main(int argc, char *argv[]) {
   if (argc >= 2) {
     input = fopen(argv[1], "r");
     if (input == nullptr) {
-      fprintf(stderr, "Could not open input\n");
+      perror("Opening input");
       return EXIT_FAILURE;
     }
   }
@@ -33,34 +33,34 @@ int main(int argc, char *argv[]) {
     strcpy(latest, line);
   }
   if (ferror(input)) {
-    fprintf(stderr, "Could not read input\n");
+    perror("Reading input");
     return EXIT_FAILURE;
   }
   if (input != stdin && fclose(input) == EOF) {
-    fprintf(stderr, "Could not close input\n");
+    perror("Closing input");
     return EXIT_FAILURE;
   }
   FILE *output = stdout;
   if (argc == 3) {
     output = fopen(argv[2], "w");
     if (output == nullptr) {
-      fprintf(stderr, "Could not open output\n");
+      perror("Opening output");
       return EXIT_FAILURE;
     }
   }
   if (!print_report(&summary, latest, output)) {
-    fprintf(stderr, "Could not write report\n");
+    perror("Writing report");
     if (output != stdout) {
       fclose(output);
     }
     return EXIT_FAILURE;
   }
   if (output == stdout && fflush(output) == EOF) {
-    fprintf(stderr, "Could not flush output\n");
+    perror("Flushing output");
     return EXIT_FAILURE;
   }
   if (output != stdout && fclose(output) == EOF) {
-    fprintf(stderr, "Could not close output\n");
+    perror("Closing output");
     return EXIT_FAILURE;
   }
   if (launch_ready(&summary)) {
